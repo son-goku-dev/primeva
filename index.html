@@ -112,6 +112,14 @@ background:rgba(255,255,255,.35);overflow:hidden}
 #nv-loading .nv-fill{height:100%;width:8%;border-radius:999px;background:#fff;
 transition:width .2s ease}
 #nv-loading .nv-text{font-size:15px;font-weight:700;opacity:.95}
+#nv-loading .nv-inner{display:flex;flex-direction:column;align-items:center;gap:18px}
+#nv-loading .nv-rotate{display:none;font-size:16px;font-weight:800;color:#ffd966}
+/* PRIMEVA e landscape: em portrait o loading ja nasce girado,
+   lendo como landscape e pedindo pra virar o celular. */
+@media (orientation:portrait){
+#nv-loading .nv-inner{transform:rotate(90deg);width:100vh}
+#nv-loading .nv-rotate{display:block}
+}
 </style>
 
 <style id="nv-gtm-style">
@@ -205,6 +213,7 @@ window.nuvemEvento = function (nome, dados) {
 	<body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NF4V6H4D" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 
 <div id="nv-loading" role="status" aria-label="Carregando">
+<div class="nv-inner">
 <svg class="nv-cloud" width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
 <circle cx="110" cy="92" r="46" fill="#d9ebff"/>
 <circle cx="58" cy="98" r="32" fill="#fff"/><circle cx="162" cy="98" r="35" fill="#fff"/>
@@ -217,6 +226,8 @@ window.nuvemEvento = function (nome, dados) {
 <div><div class="nv-name">NUVEM VOADORA</div><div class="nv-sub">STUDIOS</div></div>
 <div class="nv-bar"><div class="nv-fill" id="nv-fill"></div></div>
 <div class="nv-text">Carregando...</div>
+<div class="nv-rotate">Gire o celular para jogar</div>
+</div>
 </div>
 
 		<canvas id="canvas">
@@ -237,6 +248,31 @@ window.nuvemEvento = function (nome, dados) {
 <script>
 // Nuvem Voadora Studios: overlay de carregamento + wasm gzipado.
 (function(){
+  // Tela cheia obrigatoria (PRIMEVA landscape): o jogo chama no
+  // JOGAR e o primeiro toque na pagina tambem tenta. Trava a
+  // orientacao em landscape onde o navegador permite (Android).
+  // iOS Safari nao tem fullscreen fora de video: segue sem.
+  window.nuvemFullscreen=function(){
+    try{
+      var el=document.documentElement;
+      var p=null;
+      if(!document.fullscreenElement && el.requestFullscreen){
+        p=el.requestFullscreen({navigationUI:'hide'}).catch(function(){
+          return el.requestFullscreen();
+        });
+      }
+      var lock=function(){
+        if(screen.orientation && screen.orientation.lock){
+          screen.orientation.lock('landscape').catch(function(){});
+        }
+      };
+      if(p && p.then){p.then(lock).catch(function(){});}else{lock();}
+    }catch(e){}
+  };
+  var tentou=false;
+  document.addEventListener('pointerdown',function(){
+    if(!tentou){tentou=true;window.nuvemFullscreen();}
+  },{passive:true});
   function setProgress(p){
     var fill=document.getElementById('nv-fill');
     if(fill){fill.style.width=Math.max(8,Math.min(100,p))+'%';}
@@ -283,7 +319,7 @@ window.nuvemEvento = function (nome, dados) {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":519104,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":627328,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
